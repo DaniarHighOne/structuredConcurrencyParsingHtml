@@ -1,0 +1,14 @@
+spring:
+  application:
+    name: html-pages-fetcher-unit
+  threads.virtual.enabled: true
+server:
+  port: 8089
+
+
+
+
+logging:
+  level:
+    root: INFO
+    kz.fcb.echo: DEBUG
