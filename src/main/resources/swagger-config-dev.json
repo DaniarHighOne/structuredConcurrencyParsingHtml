@@ -1,0 +1,8 @@
+{
+  "urls": [
+    {
+      "url": "http://10.30.13.73:8089/v3/api-docs",
+      "name": "HTML fetch API"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+links:
+  rest:
+    url: http://10.30.13.113:7092
+
+spring:
+  docker.compose.enabled: off
+  rabbitmq.host: ${RABBITMQ_HOST:10.30.13.131}

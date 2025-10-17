@@ -8,6 +8,7 @@ import lombok.extern.slf4j.Slf4j;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
 import okhttp3.Response;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
@@ -20,7 +21,7 @@ import java.time.ZonedDateTime;
 public class OkFetchServiceImpl implements FetchService {
 
     private final OkHttpClient client;
-    private final ProxyService proxyService;
+    private final ProxyService proxyService;//TODO list of beans
 
     public OkFetchServiceImpl(OkHttpClient client, ProxyService proxyService) {
         this.client = client;
@@ -42,10 +43,11 @@ public class OkFetchServiceImpl implements FetchService {
     public FetchResultDTO fetch(FetchRequestDTO requestDTO) {
         log.info("Fetching request: {}", requestDTO);
         var resultDTO = new FetchResultDTO();
-        resultDTO.setRequest(requestDTO);
+        resultDTO.setUrl(requestDTO.getUrl());
+        //resultDTO.setRequest(requestDTO);
 
         OkHttpClient requestClient;
-        if (requestDTO.proxy()){
+        if (requestDTO.isProxy()){
             var proxyHolder = this.proxyService.getProxy();
             requestClient = client.newBuilder()
                     .proxy(proxyHolder.proxy())
@@ -59,35 +61,39 @@ public class OkFetchServiceImpl implements FetchService {
 
         Request request = new Request.Builder()
                 .get()
-                .url(requestDTO.url())
+                .url(requestDTO.getUrl())
                 .addHeader("User-Agent", userAgent)
                 .addHeader("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8")
                 .build();
 
         log.debug("OkHttp request: {}", request);
 
+        resultDTO.setId(requestDTO.getId());
+        log.debug("Request ID: {}", resultDTO.getId());
         resultDTO.setStarted(ZonedDateTime.now());
 
         try(Response response = requestClient.newCall(request).execute()) {
             log.debug("OkHttp response: {}", response);
             String effectiveUrl = response.request().url().toString();
-            if (!effectiveUrl.equals(requestDTO.url())){
-                log.warn("Effective URL: {} is not equal to requested URL: {}", effectiveUrl, requestDTO.url());
-                resultDTO.setEffectiveUrl(effectiveUrl);
+            if (!effectiveUrl.equals(requestDTO.getUrl())){
+                log.warn("Effective URL: {} is not equal to requested URL: {}", effectiveUrl, requestDTO.getUrl());
+                resultDTO.setUrl(effectiveUrl);
+                log.info("Html page URL: {} is used", resultDTO.getUrl());
             }
             resultDTO.setStatusCode(response.code());
             resultDTO.setContentType(response.headers().get("Content-Type"));
             if (response.body() != null)
-                resultDTO.setPayload(response.body().toString());
+                resultDTO.setBody(response.body().string());
 
         } catch (IOException ex) {
             log.error("Error while fetching: {}", requestDTO, ex);
             resultDTO.setException(ex);
         }
         resultDTO.setCompleted(ZonedDateTime.now());
+
         log.debug("Request for {} took {} millisec",
-                requestDTO.url(), Duration.between(resultDTO.getStarted(), resultDTO.getCompleted()).toMillis());
-        log.info("Fetched response: {}", resultDTO);
+                requestDTO.getUrl(), Duration.between(resultDTO.getStarted(), resultDTO.getCompleted()).toMillis());
+        //log.info("Fetched response: {}", resultDTO);
 
         return resultDTO;
     }

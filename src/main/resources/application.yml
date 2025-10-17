@@ -1,12 +1,58 @@
+server:
+  port: 8089
+  shutdown: graceful
+
+bot-farm.url: http://api.bots-farm.alem.kz/api/v1
+
+links:
+  rest:
+    url: http://10.30.13.113:7092  #http://pg-restapi.alem.kz:7092
+
+
 spring:
   application:
     name: html-pages-fetcher-unit
+  profiles:
+    active: tor-proxy,bot-farm-proxy,static-proxy
   threads.virtual.enabled: true
-server:
-  port: 8089
+  docker.compose:
+    enabled: false
+    start.command: up
+    stop.command: stop
+    lifecycle-management: start_and_stop
+    skip.in-tests: false
+    file: docker-compose-local.yml
+  rabbitmq:
+    host: ${RABBITMQ_HOST:10.30.13.131}
+    port: 5672
+    virtual-host: /
+    username: fetcher
+    password: fetcher
+    queue: ${RABBITMQ_Q:htmlpagesfetchingunit-q}
+    exchange: ${RABBITMQ_EX:htmlpagesfetchingunit-x}
+    routing-key: ${RABBITMQ_RK:htmlpagesfetchingunit-q}
+    dlx: dead-letter-x
+    dlq: htmlpagesfetchingunit-dead
+    output-exchange: ${RABBITMQ_OUTPUT_Q:parser-x} #link-extractor-x  #parser-x
+    output-routing-key: ${RABBITMQ_OUTPUT_RK:parser-q} #link-extractor-q   #parser-q
+    listener:
+      simple:
+        prefetch: 1
+
+selenium:
+  page.load.timeout.seconds: 35
+  script.timeout.seconds: 30
+  implicit.wait.seconds: 25
+  headless: true
+  retry.count: 2
 
 
-
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+  use-management-port: false
 
 logging:
   level:

@@ -1,0 +1,42 @@
+variables:
+  MAVEN_OPTS: "-Dhttps.protocols=TLSv1.2 -Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository -Dorg.slf4j.simpleLogger.log.org.apache.maven.cli.transfer.Slf4jMavenTransferListener=WARN -Dorg.slf4j.simpleLogger.showDateTime=true -Djava.awt.headless=true"
+  MAVEN_CLI_OPTS: "--batch-mode --errors --fail-at-end --show-version -DinstallAtEnd=true -DdeployAtEnd=true"
+
+stages:
+  - build-container
+  - deploy-dev
+
+default:
+  tags:
+    - devops-runner
+
+cache:
+  paths:
+    - .m2/repository
+
+docker-build-master:
+  ##official docker image
+  stage: build-container
+  image: harbor.alem.kz/proxy/library/docker:stable
+  services:
+    - name: harbor.alem.kz/proxy/library/docker:stable-dind
+      alias: docker
+  before_script:
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+  script:
+    - DOCKER_BUILDKIT=1 docker build --add-host artifactory.alem.kz:10.30.20.120 --cache-from "$CI_REGISTRY_IMAGE" --pull -t "$CI_REGISTRY_IMAGE" .
+    - docker push "$CI_REGISTRY_IMAGE"
+  only:
+    - master
+
+deploy-html-fetch-service-dev:
+  stage: deploy-dev
+  image: "git.alem.kz:4567/alem/media-monitoring/ssh-uploader:19.03.14"
+  script:
+    - scp compose-massmedia-dev.yml mediamon@10.30.13.73:/home/mediamon/
+    - ssh mediamon@10.30.13.73 "docker login -u "CI_REGISTER_USER" -p "CI_REGISTER_PASSWORD" $CI_REGISTRY
+      && docker-compose -f compose-mass-media-dev.yml pull
+      && docker-compose -f compose-mass-media-dev.yml up -d
+      && exit"
+  only:
+    - master

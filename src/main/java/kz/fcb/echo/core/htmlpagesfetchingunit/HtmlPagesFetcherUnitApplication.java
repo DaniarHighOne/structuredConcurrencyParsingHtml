@@ -8,6 +8,8 @@ public class HtmlPagesFetcherUnitApplication {
 
 	public static void main(String[] args) {
 		SpringApplication.run(HtmlPagesFetcherUnitApplication.class, args);
+
+        //System.setProperty("webdriver.gecko.driver", "/usr/local/bin/geckodriver");
 	}
 
 }

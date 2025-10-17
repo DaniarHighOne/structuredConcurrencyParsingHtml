@@ -1,0 +1,29 @@
+### POST request example with selenium service
+POST http://localhost:8089/api/v1/fetch/selenium
+Content-type: application/json
+
+{
+  "url": "https://www.washingtonpost.com",
+  "proxy": false,
+  "render": true
+}
+
+###
+POST http://localhost:8089/api/v1/fetch/okhttp
+Content-type: application/json
+
+{
+  "url": "https://www.washingtonpost.com",
+  "proxy": false,
+  "render": false
+}
+
+### request with concurrent job
+POST http://localhost:8089/api/v1/fetch/concurrent
+Content-type: application/json
+
+{
+  "url": "https://www.inform.kz",
+  "proxy": false,
+  "render": true
+}

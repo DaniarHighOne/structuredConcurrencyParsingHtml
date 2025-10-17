@@ -2,13 +2,13 @@ package kz.fcb.echo.core.htmlpagesfetchingunit.domain;
 
 
 import kz.fcb.echo.core.htmlpagesfetchingunit.service.ProxyService;
+import lombok.Builder;
 
 import java.time.ZonedDateTime;
 
 public class FetchResultDTO {
 
-    private FetchRequestDTO request;
-
+    private String id;
     private ZonedDateTime started;
     private ZonedDateTime completed;
 
@@ -17,20 +17,35 @@ public class FetchResultDTO {
 
     private String userAgent;
 
+
+
+    private String status;
     private int statusCode;
-    private String effectiveUrl;
+    private String url;
     private String contentType;//TODO consider to be enum type
-    private String payload;
+    private String body;
 
     private Exception exception;
 
 
 
+
+    public String getId() {
+        return id;
+    }
+
+    public void setId(String id) {
+        this.id = id;
+    }
+
     //TODO also need to think how to treat files like docx, pdf, images etc.
 
+    public String getStatus() {
+        return status;
+    }
 
-    public FetchRequestDTO getRequest() {
-        return request;
+    public void setStatus(String status) {
+        this.status = status;
     }
 
     public ProxyService.ProxyHolder getProxy() {
@@ -41,11 +56,6 @@ public class FetchResultDTO {
         this.proxy = proxy;
     }
 
-
-    public void setRequest(FetchRequestDTO request) {
-        this.request = request;
-    }
-
     public Exception getException() {
         return exception;
     }
@@ -54,20 +64,20 @@ public class FetchResultDTO {
         this.exception = exception;
     }
 
-    public String getPayload() {
-        return payload;
+    public String getBody() {
+        return body;
     }
 
-    public void setPayload(String payload) {
-        this.payload = payload;
+    public void setBody(String body) {
+        this.body = body;
     }
 
-    public String getEffectiveUrl() {
-        return effectiveUrl;
+    public String getUrl() {
+        return url;
     }
 
-    public void setEffectiveUrl(String effectiveUrl) {
-        this.effectiveUrl = effectiveUrl;
+    public void setUrl(String url) {
+        this.url = url;
     }
 
     public String getUserAgent() {
@@ -113,14 +123,15 @@ public class FetchResultDTO {
     @Override
     public String toString() {
         return "FetchResultDTO{" +
-                "request=" + request +
+                "id='" + id + '\'' +
+                "status=" + status +
                 ", started=" + started +
                 ", completed=" + completed +
                 ", userAgent='" + userAgent + '\'' +
                 ", statusCode=" + statusCode +
-                ", effectiveUrl='" + effectiveUrl + '\'' +
+                ", url='" + url + '\'' +
                 ", contentType='" + contentType + '\'' +
-                ", payload='" + payload + '\'' +
+                ", body='" + body + '\'' +
                 ", exception=" + exception +
                 '}';
     }
