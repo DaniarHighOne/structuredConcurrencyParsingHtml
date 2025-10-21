@@ -3,5 +3,8 @@ links:
     url: http://10.30.13.113:7092
 
 spring:
+  application:
+    name: html-pages-fetcher-unit
+  threads.virtual.enabled: true
   docker.compose.enabled: off
   rabbitmq.host: ${RABBITMQ_HOST:10.30.13.131}

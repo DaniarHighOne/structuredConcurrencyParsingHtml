@@ -15,7 +15,7 @@ import java.util.concurrent.StructuredTaskScope;
 import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest
-@ActiveProfiles("bot-farm-proxy")
+@ActiveProfiles("tor-proxy")
 @Slf4j
 class OkFetchServiceImplTest {
 
@@ -28,7 +28,7 @@ class OkFetchServiceImplTest {
     @Test
     void fetchHtmlWithOkHttpTest() throws Exception {
 
-        String url = "https://www.washingtonpost.com";
+        String url = "https://www.inform.kz";
 
         FetchRequestDTO OkReq = new FetchRequestDTO("",url, true, false);
         var result = fetchService.fetch(OkReq);

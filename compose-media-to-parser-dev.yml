@@ -1,0 +1,6 @@
+services:
+  html-page-fetcher-unit:
+    image: git.alem.kz/alem/core/htmlpages-fetching-unit
+    restart: unless-stopped
+    environment:
+      SPRING_PROFILES_ACTIVE: dev,bot-farm,static-proxy,tor-proxy

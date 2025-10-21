@@ -3,6 +3,7 @@ package kz.fcb.echo.core.htmlpagesfetchingunit.service.impl;
 
 import kz.fcb.echo.core.htmlpagesfetchingunit.service.ProxyService;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.annotation.Primary;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 
@@ -13,7 +14,8 @@ import java.util.stream.IntStream;
 
 @Service
 @Slf4j
-@Profile({"tor-proxy"})
+@Primary
+@Profile({"tor-proxy","default"})
 public class RandomTorProxyService implements ProxyService {
 
     private final static int[] PORTS = IntStream.rangeClosed(9152,10152).toArray();

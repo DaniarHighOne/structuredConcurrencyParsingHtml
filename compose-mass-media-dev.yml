@@ -1,8 +1,0 @@
-services:
-  rabbitmq:
-    image: rabbitmq:latest
-    environment:
-      - RABBITMQ_DEFAULT_USER=html-page-user
-      - RABBITMQ_DEFAULT_PASS=html-page-pass
-    ports:
-      - '5672:5672'

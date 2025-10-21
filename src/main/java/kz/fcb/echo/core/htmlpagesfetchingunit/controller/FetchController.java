@@ -18,7 +18,7 @@ public class FetchController {
     private final FetchService okHttpFetchService;
     private final FetchService seleniumFetchService;
     private final FetchService structConcurrencyFetchService;
-    //private final LinkExtractorService linkService;
+
 
     public FetchController(
             @Qualifier("okFetchServiceImpl") FetchService okHttpFetchService,
@@ -27,7 +27,6 @@ public class FetchController {
         this.okHttpFetchService = okHttpFetchService;
         this.seleniumFetchService = seleniumFetchService;
         this.structConcurrencyFetchService = structConcurrencyFetchService;
-        //this.linkService = linkService;
     }
 
     @PostMapping("/concurrent")

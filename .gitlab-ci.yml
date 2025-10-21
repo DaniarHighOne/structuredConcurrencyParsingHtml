@@ -33,10 +33,10 @@ deploy-html-fetch-service-dev:
   stage: deploy-dev
   image: "git.alem.kz:4567/alem/media-monitoring/ssh-uploader:19.03.14"
   script:
-    - scp compose-massmedia-dev.yml mediamon@10.30.13.73:/home/mediamon/
+    - scp compose-media-to-parser-dev.yml mediamon@10.30.13.73:/home/mediamon/
     - ssh mediamon@10.30.13.73 "docker login -u "CI_REGISTER_USER" -p "CI_REGISTER_PASSWORD" $CI_REGISTRY
-      && docker-compose -f compose-mass-media-dev.yml pull
-      && docker-compose -f compose-mass-media-dev.yml up -d
+      && docker-compose -f compose-media-to-parser-dev.yml pull
+      && docker-compose -f compose-media-to-parser-dev up -d
       && exit"
   only:
     - master
