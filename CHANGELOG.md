@@ -4,6 +4,7 @@
 - also test structConcurrency with its strategies
 - add API endpoints for the on fly testing if resource is OK or require(proxy/selenium)
 - add Swagger endpoint for local and dev 
+- add docker compose for local testing
 
 
 
