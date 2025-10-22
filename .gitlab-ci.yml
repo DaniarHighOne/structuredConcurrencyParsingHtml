@@ -37,7 +37,7 @@ deploy-html-fetch-service-dev:
     COMPOSE_FILENAME: compose-media-to-parser-dev.yml
   script:
     - scp $COMPOSE_FILENAME mediamon@$VM_HOST:/home/mediamon/
-    - ssh mediamon@$VM_HOST "docker login -u "CI_REGISTRY_USER" -p "CI_REGISTRY_PASSWORD" $CI_REGISTRY
+    - ssh mediamon@$VM_HOST "docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" $CI_REGISTRY
       && docker-compose -f $COMPOSE_FILENAME pull
       && docker-compose -f $COMPOSE_FILENAME  up -d
       && exit"
