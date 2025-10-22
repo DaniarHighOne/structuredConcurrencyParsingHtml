@@ -32,11 +32,14 @@ docker-build-master:
 deploy-html-fetch-service-dev:
   stage: deploy-dev
   image: "git.alem.kz:4567/alem/media-monitoring/ssh-uploader:19.03.14"
+  variables:
+    VM_HOST: 10.30.13.73
+    COMPOSE_FILENAME: compose-media-to-parser-dev.yml
   script:
-    - scp compose-media-to-parser-dev.yml mediamon@10.30.13.73:/home/mediamon/
-    - ssh mediamon@10.30.13.73 "docker login -u "CI_REGISTER_USER" -p "CI_REGISTER_PASSWORD" $CI_REGISTRY
-      && docker-compose -f compose-media-to-parser-dev.yml pull
-      && docker-compose -f compose-media-to-parser-dev up -d
+    - scp $COMPOSE_FILENAME mediamon@$VM_HOST:/home/mediamon/$COMPOSE_FILENAME
+    - ssh mediamon@$VM_HOST "docker login -u "CI_REGISTER_USER" -p "CI_REGISTER_PASSWORD" $CI_REGISTRY
+      && docker-compose -f $COMPOSE_FILENAME pull
+      && docker-compose -f $COMPOSE_FILENAME  up -d
       && exit"
   only:
     - master
