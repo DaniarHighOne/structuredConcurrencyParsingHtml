@@ -33,7 +33,7 @@ deploy-html-fetch-service-dev:
   stage: deploy-dev
   image: "git.alem.kz:4567/alem/media-monitoring/ssh-uploader:19.03.14"
   variables:
-    VM_HOST: 10.30.13.73
+    VM_HOST: 10.30.13.109
     COMPOSE_FILENAME: compose-media-to-parser-dev.yml
   script:
     - scp $COMPOSE_FILENAME mediamon@$VM_HOST:/home/mediamon/
