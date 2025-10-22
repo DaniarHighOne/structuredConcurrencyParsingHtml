@@ -28,7 +28,7 @@ public class OpenApiConfig {
     @Profile("dev")
     public OpenAPI openApiDev() {
         return new OpenAPI().addServersItem(
-                new Server().url("http://10.30.10.225:8089").description("HTML pages fetch API service for dev")
+                new Server().url("http://10.30.13.73:8089").description("HTML pages fetch API service for dev")
         );
     }
 
