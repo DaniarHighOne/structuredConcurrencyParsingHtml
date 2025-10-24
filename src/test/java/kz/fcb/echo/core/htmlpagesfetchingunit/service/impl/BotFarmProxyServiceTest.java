@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest
 @Slf4j
-@ActiveProfiles("tor-proxy")
+@ActiveProfiles("static-proxy")
 @EnabledIfSystemProperty(named="integration.test.enabled", matches="true")
 class BotFarmProxyServiceTest {
 

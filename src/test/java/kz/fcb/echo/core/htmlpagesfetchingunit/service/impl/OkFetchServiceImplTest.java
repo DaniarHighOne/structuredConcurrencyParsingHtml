@@ -10,7 +10,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 
 import java.util.Set;
-import java.util.concurrent.StructuredTaskScope;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -39,14 +38,14 @@ class OkFetchServiceImplTest {
 
     }
 
-    @Test
-    void testPreviewFeature() {
-        try (var scope = new StructuredTaskScope.ShutdownOnSuccess<String>()) {
-            scope.fork(() -> "OK");
-            scope.join();
-            log.info("strcut works ok");
-        } catch (InterruptedException e) {
-            throw new RuntimeException(e);
-        }
-    }
+//    @Test
+//    void testPreviewFeature() {
+//        try (var scope = new StructuredTaskScope.ShutdownOnSuccess<String>()) {
+//            scope.fork(() -> "OK");
+//            scope.join();
+//            log.info("strcut works ok");
+//        } catch (InterruptedException e) {
+//            throw new RuntimeException(e);
+//        }
+//    }
 }

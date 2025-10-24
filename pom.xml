@@ -21,7 +21,7 @@
         <maven.compiler.source>21</maven.compiler.source>
         <maven.compiler.target>21</maven.compiler.target>
         <maven.compiler.release>21</maven.compiler.release>
-        <maven.compiler.compilerArgs>--enable-preview</maven.compiler.compilerArgs>
+<!--        <maven.compiler.compilerArgs>&#45;&#45;enable-preview</maven.compiler.compilerArgs>-->
 	</properties>
 
 	<dependencies>
@@ -158,9 +158,9 @@
 					</annotationProcessorPaths>
                     <source>21</source>
                     <target>21</target>
-                    <compilerArgs>
-                        <arg>--enable-preview</arg>
-                    </compilerArgs>
+<!--                    <compilerArgs>-->
+<!--                        <arg>&#45;&#45;enable-preview</arg>-->
+<!--                    </compilerArgs>-->
                 </configuration>
 			</plugin>
 			<plugin>

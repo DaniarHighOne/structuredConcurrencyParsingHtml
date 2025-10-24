@@ -75,9 +75,9 @@ public class SeleniumFetchServiceImpl implements FetchService {
         ProxyService.ProxyHolder proxyHolder = null;
 
         //need to activate proxy if it's true in requestDto same operation was at OKFetchServiceImpl
-        if (request.isProxy()) {
+        if (request.isProxyUsage()) {
             proxyHolder = this.proxyService.getProxy();
-            resultDTO.setProxy(proxyHolder);
+            resultDTO.setProxyHolder(proxyHolder);
         }
 
 

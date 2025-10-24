@@ -1,6 +1,7 @@
 package kz.fcb.echo.core.htmlpagesfetchingunit.domain;
 
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import kz.fcb.echo.core.htmlpagesfetchingunit.service.ProxyService;
 import lombok.Builder;
 
@@ -9,16 +10,15 @@ import java.time.ZonedDateTime;
 public class FetchResultDTO {
 
     private String id;
+    private boolean proxyUsage;
+    private boolean render;
     private ZonedDateTime started;
     private ZonedDateTime completed;
 
-
-    private ProxyService.ProxyHolder proxy;
+    @JsonIgnore
+    private ProxyService.ProxyHolder proxyHolder;
 
     private String userAgent;
-
-
-
     private String status;
     private int statusCode;
     private String url;
@@ -26,8 +26,6 @@ public class FetchResultDTO {
     private String body;
 
     private Exception exception;
-
-
 
 
     public String getId() {
@@ -40,6 +38,20 @@ public class FetchResultDTO {
 
     //TODO also need to think how to treat files like docx, pdf, images etc.
 
+    public boolean isProxy() {
+        return proxyUsage;
+    }
+    public void setBoolProxy(boolean proxyUsage) {
+        this.proxyUsage = proxyUsage;
+    }
+
+    public boolean isRender() {
+        return render;
+    }
+    public void setRender(boolean render) {
+        this.render = render;
+    }
+
     public String getStatus() {
         return status;
     }
@@ -48,12 +60,12 @@ public class FetchResultDTO {
         this.status = status;
     }
 
-    public ProxyService.ProxyHolder getProxy() {
-        return proxy;
+    public ProxyService.ProxyHolder getProxyHolder() {
+        return proxyHolder;
     }
 
-    public void setProxy(ProxyService.ProxyHolder proxy) {
-        this.proxy = proxy;
+    public void setProxyHolder(ProxyService.ProxyHolder proxyHolder) {
+        this.proxyHolder = proxyHolder;
     }
 
     public Exception getException() {
@@ -120,14 +132,17 @@ public class FetchResultDTO {
         this.started = started;
     }
 
+
     @Override
     public String toString() {
         return "FetchResultDTO{" +
                 "id='" + id + '\'' +
-                "status=" + status +
+                ", proxy=" + proxyUsage +
+                ", render=" + render +
                 ", started=" + started +
                 ", completed=" + completed +
                 ", userAgent='" + userAgent + '\'' +
+                ", status='" + status + '\'' +
                 ", statusCode=" + statusCode +
                 ", url='" + url + '\'' +
                 ", contentType='" + contentType + '\'' +
@@ -135,7 +150,4 @@ public class FetchResultDTO {
                 ", exception=" + exception +
                 '}';
     }
-
-
-
 }

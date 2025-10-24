@@ -14,8 +14,7 @@ import java.util.stream.IntStream;
 
 @Service
 @Slf4j
-@Primary
-@Profile({"tor-proxy","default"})
+@Profile({"tor-proxy"})
 public class RandomTorProxyService implements ProxyService {
 
     private final static int[] PORTS = IntStream.rangeClosed(9152,10152).toArray();

@@ -12,9 +12,9 @@ import java.net.Proxy;
 @Profile({"static-proxy"})
 public class StaticProxyService implements ProxyService {
 
-    private static final String IP_HOST = "p.webshare.io";
-    private static final int PORT = 80;
-    private static final String USERNAME = "izqvgquj-rotate";
+    private static final String IP_HOST = "89.40.222.146";
+    private static final int PORT = 6522;
+    private static final String USERNAME = "izqvgquj";
     private static final String PASSWORD = "ksep8yvg68b2";
 
 

@@ -26,7 +26,8 @@ import java.util.concurrent.TimeUnit;
 
 
 @Service
-@Profile({"bot-farm-proxy"})
+@Profile({"bot-farm-proxy","default"})
+@Primary
 @Slf4j
 @RequiredArgsConstructor
 public class BotFarmProxyService implements ProxyService {

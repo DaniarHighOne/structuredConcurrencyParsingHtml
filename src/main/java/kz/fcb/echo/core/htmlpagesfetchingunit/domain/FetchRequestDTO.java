@@ -7,13 +7,13 @@ public class FetchRequestDTO {
     private String url;
     private int hash;
     private String status;
-    private boolean proxy;
+    private boolean proxyUsage;
     private boolean render;
 
-    public FetchRequestDTO(String id,String url, boolean proxy, boolean render) {
+    public FetchRequestDTO(String id,String url, boolean proxyUsage, boolean render) {
         this.id = id;
         this.url = url;
-        this.proxy = proxy;
+        this.proxyUsage = proxyUsage;
         this.render =render;
     }
     public FetchRequestDTO() {}
@@ -27,12 +27,12 @@ public class FetchRequestDTO {
         this.id = id;
     }
 
-    public boolean isProxy() {
-        return proxy;
+    public boolean isProxyUsage() {
+        return proxyUsage;
     }
 
-    public void setProxy(boolean proxy) {
-        this.proxy = proxy;
+    public void setProxy(boolean proxyUsage) {
+        this.proxyUsage = proxyUsage;
     }
 
     public String getStatus() {
@@ -74,7 +74,7 @@ public class FetchRequestDTO {
                 ", url='" + url + '\'' +
                 ", hash=" + hash +
                 ", status='" + status + '\'' +
-                ", proxy=" + proxy +
+                ", proxy=" + proxyUsage +
                 ", render=" + render +
                 '}';
     }

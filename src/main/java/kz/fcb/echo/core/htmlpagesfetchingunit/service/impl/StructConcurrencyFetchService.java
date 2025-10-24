@@ -24,6 +24,7 @@ public class StructConcurrencyFetchService implements FetchService {
     //private final SeedsPayloadService seedsPayloadService;
     private static final Duration TASK_TIMEOUT = Duration.ofSeconds(30);
     private final ExecutorService virtualExecutor;
+    private final ExecutorService seleniumExecutor;
 
 
     public StructConcurrencyFetchService(@Qualifier("okFetchServiceImpl") FetchService okHttpFetchService,
@@ -33,6 +34,13 @@ public class StructConcurrencyFetchService implements FetchService {
         this.seleniumFetchService = seleniumFetchService;
         //this.seedsPayloadService = seedsPayloadService;
         this.virtualExecutor = Executors.newVirtualThreadPerTaskExecutor();
+        //dedicated bounded pool for selenium jobs
+        this.seleniumExecutor = new ThreadPoolExecutor(
+                2,5,
+                60L, TimeUnit.SECONDS,
+                new LinkedBlockingQueue<>(10),
+                new ThreadPoolExecutor.CallerRunsPolicy()
+        );
     }
 
 
@@ -42,21 +50,21 @@ public class StructConcurrencyFetchService implements FetchService {
 
         //try okhttp without proxy in order to hold load on proxy servers
         FetchRequestDTO okHttpNoProxy = new FetchRequestDTO(request.getId(), request.getUrl(), false, false);
-        FetchResultDTO result = tryStrategy(okHttpNoProxy, "OkHttp strategy with no proxy!");
+        FetchResultDTO result = tryStrategy(okHttpNoProxy, "OkHttp strategy with no proxy!",false);
         if (result != null) {
             return result;
         }
 
         //okHttp with proxy if prevoius strategy failed
         FetchRequestDTO okHttpWithProxy = new FetchRequestDTO(request.getId(), request.getUrl(), true, false);
-        result = tryStrategy(okHttpWithProxy, "OkHttp strategy with proxy!");
+        result = tryStrategy(okHttpWithProxy, "OkHttp strategy with proxy!",false);
         if (result != null) {
             return result;
         }
 
         //selenium strategy
         FetchRequestDTO seleniumNoProxy = new FetchRequestDTO(request.getId(), request.getUrl(), false, true);
-        result = tryStrategy(seleniumNoProxy, "Selenium strategy with no proxy!");
+        result = tryStrategy(seleniumNoProxy, "Selenium strategy with no proxy!", true);
         if (result != null) {
             return result;
         }
@@ -73,13 +81,15 @@ public class StructConcurrencyFetchService implements FetchService {
         throw new RuntimeException("No content while fetching, check url " + request.getUrl());
     }
 
-    private FetchResultDTO tryStrategy(FetchRequestDTO strategy, String strategyName) {
+    private FetchResultDTO tryStrategy(FetchRequestDTO strategy, String strategyName, boolean useSeleniumExecutor) {
         log.info("Trying strategy {} for URL: {}", strategyName, strategy.getUrl());
 
         try {
+            ExecutorService executor = useSeleniumExecutor ? seleniumExecutor : virtualExecutor;
+
             CompletableFuture<FetchResultDTO> future = CompletableFuture.supplyAsync(
                     () -> executeStrategy(strategy),
-                    virtualExecutor
+                    executor
             );
             FetchResultDTO result = future.get(TASK_TIMEOUT.toSeconds(), TimeUnit.SECONDS);
 
@@ -108,15 +118,14 @@ public class StructConcurrencyFetchService implements FetchService {
 
     }
 
-
     private FetchResultDTO executeStrategy(FetchRequestDTO requestDTO) {
         log.info("Executing task with such parameters: URL {}, Proxy: {}, Render: {}",
-                requestDTO.getUrl(), requestDTO.isProxy(), requestDTO.isRender());
+                requestDTO.getUrl(), requestDTO.isProxyUsage(), requestDTO.isRender());
 
         //check task on cancelling
         if(Thread.interrupted()){
             log.info("Strategy cancelled before start - URL {}, Proxy: {}, Render: {}",
-                    requestDTO.getUrl(), requestDTO.isProxy(), requestDTO.isRender());
+                    requestDTO.getUrl(), requestDTO.isProxyUsage(), requestDTO.isRender());
             throw new CancellationException("Task cancelled");
         }
         try {
@@ -126,22 +135,21 @@ public class StructConcurrencyFetchService implements FetchService {
 
             if(isValidResult(resultDTO)){
                 log.info("Strategy succeeded - URL: {}, Proxy: {}, Render: {}",
-                        requestDTO.getUrl(), requestDTO.isProxy(), requestDTO.isRender());
+                        requestDTO.getUrl(), requestDTO.isProxyUsage(), requestDTO.isRender());
                 return resultDTO;
             } else {
                 log.warn("Strategy returned invalid result - URL: {}, Proxy: {}, Render: {}",
-                        requestDTO.getUrl(), requestDTO.isProxy(), requestDTO.isRender());
+                        requestDTO.getUrl(), requestDTO.isProxyUsage(), requestDTO.isRender());
                 throw new RuntimeException("Strategy returned invalid result");
             }
         } catch (Exception ex) {
             log.error("Fetching failed - URL: {}, Proxy: {}, Render: {}, Error: {}",
-                    requestDTO.getUrl(), requestDTO.isProxy(), requestDTO.isRender(), ex.getMessage());
+                    requestDTO.getUrl(), requestDTO.isProxyUsage(), requestDTO.isRender(), ex.getMessage());
             throw new RuntimeException("Fetching failed", ex);
         }
 
 
     }
-
 
     private boolean isValidResult(FetchResultDTO resultDTO) {
         return resultDTO != null
@@ -149,7 +157,6 @@ public class StructConcurrencyFetchService implements FetchService {
                 && !resultDTO.getBody().trim().isEmpty();
                 //&& resultDTO.getStatusCode() == 200;
     }
-
 
     @Override
     public boolean supportsRendering() {

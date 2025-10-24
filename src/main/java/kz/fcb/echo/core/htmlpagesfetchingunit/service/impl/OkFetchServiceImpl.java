@@ -47,12 +47,12 @@ public class OkFetchServiceImpl implements FetchService {
         //resultDTO.setRequest(requestDTO);
 
         OkHttpClient requestClient;
-        if (requestDTO.isProxy()){
+        if (requestDTO.isProxyUsage()){
             var proxyHolder = this.proxyService.getProxy();
             requestClient = client.newBuilder()
                     .proxy(proxyHolder.proxy())
                     .build();
-            resultDTO.setProxy(proxyHolder);
+            resultDTO.setProxyHolder(proxyHolder);
         } else requestClient = this.client;
 
         String userAgent = getRandomUserAgent();
