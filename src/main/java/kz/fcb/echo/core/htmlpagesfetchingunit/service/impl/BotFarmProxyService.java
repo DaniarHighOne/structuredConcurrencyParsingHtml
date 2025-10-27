@@ -16,6 +16,7 @@ import org.apache.hc.client5.http.impl.classic.HttpClients;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Primary;
 import org.springframework.context.annotation.Profile;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
@@ -27,7 +28,7 @@ import java.util.concurrent.TimeUnit;
 
 @Service
 @Profile({"bot-farm-proxy","default"})
-@Primary
+@Order(1)
 @Slf4j
 @RequiredArgsConstructor
 public class BotFarmProxyService implements ProxyService {
