@@ -54,6 +54,8 @@ RUN yum update -y && \
 
 WORKDIR /app
 ENV TZ=Asia/Almaty
+ENV JAVA_OPTS="-XX:StartFlightRecording=duration=60s,filename=/tmp/recording.jfr \
+                              -XX:FlightRecorderOptions=stackdepth=128"
 COPY --from=build target/*.jar app.jar
 
 CMD ["sh", "-c", "xvfb-run --server-args='-screen 0 1920x1080x24 -noreset -ac' java -Duser.timezone=Asia/Almaty -jar /app/app.jar"]

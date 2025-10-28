@@ -54,6 +54,15 @@ springdoc:
     enabled: true
   use-management-port: false
 
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,threaddump,metrics
+  endpoint:
+    threaddump:
+      access: read_only
+
 logging:
   level:
     root: INFO
