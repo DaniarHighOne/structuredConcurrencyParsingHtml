@@ -40,9 +40,9 @@ spring:
         prefetch: 1
 
 selenium:
-  page.load.timeout.seconds: 35
-  script.timeout.seconds: 30
-  implicit.wait.seconds: 25
+  page.load.timeout.seconds: 20
+  script.timeout.seconds: 15
+  implicit.wait.seconds: 5
   headless: true
   retry.count: 2
 

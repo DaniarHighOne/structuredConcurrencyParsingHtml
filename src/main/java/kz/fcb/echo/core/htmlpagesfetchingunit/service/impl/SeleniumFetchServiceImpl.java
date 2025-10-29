@@ -25,6 +25,9 @@ import java.net.Proxy;
 import java.time.Duration;
 import java.time.ZonedDateTime;
 import java.util.Random;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 @Service
 @Slf4j
@@ -48,6 +51,7 @@ public class SeleniumFetchServiceImpl implements FetchService {
 
     private final ProxyService proxyService;
     private final OkHttpClient okHttpClient;
+    private final ExecutorService lightWeightExecutor = Executors.newVirtualThreadPerTaskExecutor();
 
 
     private static final String[] USER_AGENTS = {"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/123.0.0.0 Safari/537.36",
@@ -72,12 +76,14 @@ public class SeleniumFetchServiceImpl implements FetchService {
             throw new IllegalArgumentException("Request is null or url is blank");
         }
 
-        ProxyService.ProxyHolder proxyHolder = null;
+        ProxyService.ProxyHolder proxyHolder;
 
         //need to activate proxy if it's true in requestDto same operation was at OKFetchServiceImpl
         if (request.isProxyUsage()) {
             proxyHolder = this.proxyService.getProxy();
             resultDTO.setProxyHolder(proxyHolder);
+        } else {
+            proxyHolder = null;
         }
 
 
@@ -102,6 +108,16 @@ public class SeleniumFetchServiceImpl implements FetchService {
                 String pageSource = driver.getPageSource();
                 String finalUrl = driver.getCurrentUrl();
 
+                CompletableFuture<Integer> statusFuture = CompletableFuture.supplyAsync(
+                        () -> getStatusCodeFromOkHttp(finalUrl, proxyHolder),
+                        lightWeightExecutor
+                );
+                try {
+                    resultDTO.setStatusCode(statusFuture.get(5, java.util.concurrent.TimeUnit.SECONDS));
+                } catch (Exception ignored) {
+                    log.debug("Status code fetch timed out/failed for URL: {}", finalUrl);
+                    resultDTO.setStatusCode(0);
+                }
 
                 log.info("Fetched page source in {} ms", duration);
 
@@ -112,7 +128,7 @@ public class SeleniumFetchServiceImpl implements FetchService {
                 log.info("Request ID: {}", resultDTO.getId());
                 resultDTO.setCompleted(ZonedDateTime.now());
                 resultDTO.setUrl(finalUrl);
-                resultDTO.setStatusCode(getStatusCodeFromOkHttp(finalUrl, proxyHolder));
+//                resultDTO.setStatusCode(getStatusCodeFromOkHttp(finalUrl, proxyHolder));
                 log.info("Status code of URL: {} is {}", resultDTO.getUrl(), resultDTO.getStatusCode());
                 return resultDTO;
 
@@ -120,7 +136,7 @@ public class SeleniumFetchServiceImpl implements FetchService {
             } catch (Exception ex) {
                 log.error("Error while fetching: {}", request, ex);
                 try {
-                    Thread.sleep(300L * (attempt + 1));
+                    Thread.sleep(150L * (attempt + 1));
                 } catch (InterruptedException ie) {
                     Thread.currentThread().interrupt();
                     log.error("Interrupted while waiting for retry", ie);
@@ -204,7 +220,7 @@ public class SeleniumFetchServiceImpl implements FetchService {
         options.setPageLoadStrategy(PageLoadStrategy.EAGER);
 
         if (isHeadless) {
-            options.addArguments("--headless");
+            options.addArguments("--headless=new");
         }
 
         // Optional: disable images, CSS for speed (if you don’t need them)

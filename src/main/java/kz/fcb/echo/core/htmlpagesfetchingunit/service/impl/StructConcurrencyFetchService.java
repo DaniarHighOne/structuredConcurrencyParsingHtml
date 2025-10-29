@@ -6,6 +6,7 @@ import kz.fcb.echo.core.htmlpagesfetchingunit.domain.FetchResultDTO;
 import kz.fcb.echo.core.htmlpagesfetchingunit.service.FetchService;
 import kz.fcb.echo.core.htmlpagesfetchingunit.service.SeedsPayloadService;
 import lombok.extern.slf4j.Slf4j;
+import org.jetbrains.annotations.NotNull;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
@@ -36,10 +37,20 @@ public class StructConcurrencyFetchService implements FetchService {
         this.virtualExecutor = Executors.newVirtualThreadPerTaskExecutor();
         //dedicated bounded pool for selenium jobs
         this.seleniumExecutor = new ThreadPoolExecutor(
-                2,5,
+                2, 5,
                 60L, TimeUnit.SECONDS,
-                new LinkedBlockingQueue<>(10),
-                new ThreadPoolExecutor.CallerRunsPolicy()
+                new LinkedBlockingQueue<>(100),
+                new ThreadFactory() {
+                    private final ThreadFactory df = Executors.defaultThreadFactory();
+                    @Override
+                    public Thread newThread(@NotNull Runnable r) {
+                        Thread t = df.newThread(r);
+                        t.setName("selenium-pool-" + t.getId());
+                        t.setDaemon(true);
+                        return t;
+                    }
+                },
+                new ThreadPoolExecutor.AbortPolicy() //fail fast pattern when saturated
         );
     }
 
