@@ -12,7 +12,7 @@
 	<parent>
 		<groupId>org.springframework.boot</groupId>
 		<artifactId>spring-boot-starter-parent</artifactId>
-		<version>3.5.5</version>
+		<version>3.5.10</version>
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
 
@@ -45,11 +45,11 @@
 			<optional>true</optional>
 		</dependency>
 
-        <dependency>
-            <groupId>kz.fcb.echo.core</groupId>
-            <artifactId>commons</artifactId>
-            <version>1.2.0</version>
-        </dependency>
+<!--        <dependency>-->
+<!--            <groupId>kz.fcb.echo.core</groupId>-->
+<!--            <artifactId>commons</artifactId>-->
+<!--            <version>1.2.0</version>-->
+<!--        </dependency>-->
 
         <dependency>
             <groupId>com.squareup.okhttp3</groupId>
@@ -158,7 +158,8 @@
 					</annotationProcessorPaths>
                     <source>21</source>
                     <target>21</target>
-<!--                    <compilerArgs>-->
+                    <compilerArgs>--enable-preview</compilerArgs>
+                    <!--                    <compilerArgs>-->
 <!--                        <arg>&#45;&#45;enable-preview</arg>-->
 <!--                    </compilerArgs>-->
                 </configuration>

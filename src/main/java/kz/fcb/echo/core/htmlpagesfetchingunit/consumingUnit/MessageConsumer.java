@@ -46,7 +46,7 @@ public class MessageConsumer {
         try {
 
             FetchRequestDTO request = this.objectMapper.readValue(message.getBody(), FetchRequestDTO.class);
-            log.info("Received message: {}", request.getUrl());
+            //log.info("Received message: {}", request.getUrl());
 
             FetchResultDTO resultDTO = this.fetchService.fetch(request);
 
@@ -55,7 +55,7 @@ public class MessageConsumer {
             this.rabbitTemplate.send(outputMessage);
 
         } catch (Exception ex) {
-            log.error("Error while processing message: %s".formatted(message.toString()), ex);
+           // log.error("Error while processing message: %s".formatted(message.toString()), ex);
             throw new AmqpRejectAndDontRequeueException(ex);
         }
     }

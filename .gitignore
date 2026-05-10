@@ -5,6 +5,9 @@ target/
 !**/src/main/**/target/
 !**/src/test/**/target/
 
+docker-compose-local.yml
+compose-media-to-link.yml
+compose-media-to-parser-dev.yml
 ### STS ###
 .apt_generated
 .classpath

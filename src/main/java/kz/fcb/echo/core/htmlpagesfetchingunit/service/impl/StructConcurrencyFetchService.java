@@ -3,6 +3,7 @@ package kz.fcb.echo.core.htmlpagesfetchingunit.service.impl;
 
 import kz.fcb.echo.core.htmlpagesfetchingunit.domain.FetchRequestDTO;
 import kz.fcb.echo.core.htmlpagesfetchingunit.domain.FetchResultDTO;
+import kz.fcb.echo.core.htmlpagesfetchingunit.exceptions.FetchException;
 import kz.fcb.echo.core.htmlpagesfetchingunit.service.FetchService;
 import kz.fcb.echo.core.htmlpagesfetchingunit.service.SeedsPayloadService;
 import lombok.extern.slf4j.Slf4j;
@@ -40,17 +41,14 @@ public class StructConcurrencyFetchService implements FetchService {
                 2, 5,
                 60L, TimeUnit.SECONDS,
                 new LinkedBlockingQueue<>(100),
-                new ThreadFactory() {
-                    private final ThreadFactory df = Executors.defaultThreadFactory();
-                    @Override
-                    public Thread newThread(@NotNull Runnable r) {
-                        Thread t = df.newThread(r);
-                        t.setName("selenium-pool-" + t.getId());
-                        t.setDaemon(true);
-                        return t;
-                    }
-                },
-                new ThreadPoolExecutor.AbortPolicy() //fail fast pattern when saturated
+                   r -> {
+                       Thread t = Executors.defaultThreadFactory().newThread(r);
+                       t.setName("selenium-pool-" + t.threadId());
+                       t.setDaemon(true);
+                       return t;
+                   },
+                    new ThreadPoolExecutor.AbortPolicy()
+
         );
     }
 
@@ -59,75 +57,37 @@ public class StructConcurrencyFetchService implements FetchService {
     public FetchResultDTO fetch(FetchRequestDTO request) {
         log.info("Start virtual threads task for fetching URL: {}", request.getUrl());
 
-        //try okhttp without proxy in order to hold load on proxy servers
-        FetchRequestDTO okHttpNoProxy = new FetchRequestDTO(request.getId(), request.getUrl(), false, false);
-        FetchResultDTO result = tryStrategy(okHttpNoProxy, "OkHttp strategy with no proxy!",false);
-        if (result != null) {
-            return result;
-        }
+        try (var scope = new StructuredTaskScope.ShutdownOnSuccess<FetchResultDTO>()) {
+            //fork all strategies concurrently
+            scope.fork(() -> executeStrategy(
+                    new FetchRequestDTO(request.getId(), request.getUrl(),
+                            false,false)));
+            scope.fork(() -> executeStrategy(
+                    new FetchRequestDTO(request.getId(), request.getUrl(),
+                            true,false)));
+            scope.fork(() -> executeStrategy(
+                    new FetchRequestDTO(request.getId(), request.getUrl(),
+                            false, true)));
 
-        //okHttp with proxy if prevoius strategy failed
-        FetchRequestDTO okHttpWithProxy = new FetchRequestDTO(request.getId(), request.getUrl(), true, false);
-        result = tryStrategy(okHttpWithProxy, "OkHttp strategy with proxy!",false);
-        if (result != null) {
-            return result;
-        }
+            scope.joinUntil(Instant.now().plus(TASK_TIMEOUT));
 
-        //selenium strategy
-        FetchRequestDTO seleniumNoProxy = new FetchRequestDTO(request.getId(), request.getUrl(), false, true);
-        result = tryStrategy(seleniumNoProxy, "Selenium strategy with no proxy!", true);
-        if (result != null) {
-            return result;
-        }
-        // Step 4: Try Selenium WITH proxy (heaviest strategy) - optional
-        // Uncomment if needed:
-        // FetchRequestDTO seleniumWithProxy = new FetchRequestDTO(request.url(), true, true);
-        // result = tryStrategy(seleniumWithProxy, "Selenium with proxy");
-        // if (result != null) {
-        //     return result;
-        // }
-
-        //all strategies failed logging
-        log.error("All strategies failed for url: {}", request.getUrl());
-        throw new RuntimeException("No content while fetching, check url " + request.getUrl());
-    }
-
-    private FetchResultDTO tryStrategy(FetchRequestDTO strategy, String strategyName, boolean useSeleniumExecutor) {
-        log.info("Trying strategy {} for URL: {}", strategyName, strategy.getUrl());
-
-        try {
-            ExecutorService executor = useSeleniumExecutor ? seleniumExecutor : virtualExecutor;
-
-            CompletableFuture<FetchResultDTO> future = CompletableFuture.supplyAsync(
-                    () -> executeStrategy(strategy),
-                    executor
-            );
-            FetchResultDTO result = future.get(TASK_TIMEOUT.toSeconds(), TimeUnit.SECONDS);
-
-            if (isValidResult(result)) {
-                log.info("Strategy {} succeeded for URL: {}", strategyName, strategy.getUrl());
-                return result;
-            } else {
-                log.warn("Strategy {} returned invalid result for URL: {}", strategyName, strategy.getUrl());
-                return null;
-            }
-
+            FetchResultDTO parseResult = scope.result();
+            log.info("Winning startegy completed for url: {}", request.getUrl());
+            return parseResult;
         } catch (TimeoutException e) {
-            log.warn("Strategy timeout after {} seconds : {} for URL {}", TASK_TIMEOUT.toSeconds(), strategyName, strategy.getUrl());
-            return null;
+            log.error("All strategies timed out after {} , for url: {} ",
+                    TASK_TIMEOUT.toSeconds(), request.getUrl());
+        } catch (ExecutionException ex) {
+            log.error("All strategies failed for url {} ", request.getUrl(), ex.getCause());
+            throw new FetchException(STR."All strategies failed for url: {}\{request.getUrl()}", ex.getCause());
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            log.warn("Strategy interrupted {} for URL: {}", strategyName, strategy.getUrl());
-            return null;
-        } catch (ExecutionException e) {
-            log.warn("Strategy failed {} for URL {}, Error: {}", strategyName, strategy.getUrl(), e.getMessage());
-            return null;
-        } catch (Exception e) {
-            log.warn("Strategy Unexpected error {} for URL {}, Error: {}", strategyName, strategy.getUrl(), e.getMessage());
-            return null;
+            log.error("Fetch interrupted for url: {}", request.getUrl());
+            throw new FetchException(STR."Fetch interrupted for url: {}\{request.getUrl()}", e);
         }
-
+        return null;
     }
+
 
     private FetchResultDTO executeStrategy(FetchRequestDTO requestDTO) {
         log.info("Executing task with such parameters: URL {}, Proxy: {}, Render: {}",
